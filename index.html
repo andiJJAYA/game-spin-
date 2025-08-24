@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Game Spin Angka</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: #0f172a;
+      color: white;
+    }
+    h1 { margin-top: 20px; }
+    .machine {
+      display: flex;
+      justify-content: center;
+      margin: 40px auto;
+      gap: 20px;
+    }
+    .reel {
+      width: 80px;
+      height: 120px;
+      border: 3px solid #38bdf8;
+      border-radius: 10px;
+      font-size: 50px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #1e293b;
+      color: #38bdf8;
+      box-shadow: 0 0 15px #38bdf8;
+    }
+    .buttons { margin-top: 20px; }
+    button {
+      padding: 12px 20px;
+      margin: 10px;
+      font-size: 18px;
+      font-weight: bold;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    #spinBtn { background: #22c55e; color: white; }
+    #target { margin-top: 20px; font-size: 24px; color: #facc15; }
+    #info { margin-top: 10px; font-size: 18px; color: #38bdf8; }
+  </style>
+</head>
+<body>
+  <h1>🎰 Game Spin Angka 🎰</h1>
+  <div id="target">Target: ???</div>
+  <div id="info">Kamu akan PASTI menang di spin ke-5</div>
+  
+  <div class="machine">
+    <div class="reel" id="reel1">0</div>
+    <div class="reel" id="reel2">0</div>
+    <div class="reel" id="reel3">0</div>
+  </div>
+  
+  <div class="buttons">
+    <button id="spinBtn">SPIN</button>
+  </div>
+
+  <script>
+    const reels = [
+      document.getElementById("reel1"),
+      document.getElementById("reel2"),
+      document.getElementById("reel3")
+    ];
+
+    let spinInterval = [];
+    let spinning = false;
+    let target = "";
+    let spinCount = 0;
+    const winSpin = 5; // spin ke-5 pasti menang
+
+    function randomDigit() {
+      return Math.floor(Math.random() * 10);
+    }
+
+    function randomTarget() {
+      return (
+        randomDigit().toString() +
+        randomDigit().toString() +
+        randomDigit().toString()
+      );
+    }
+
+    function startSpin() {
+      if (spinning) return;
+
+      // buat target baru setiap kali spin
+      target = randomTarget();
+      document.getElementById("target").innerText = "Target: " + target;
+
+      spinning = true;
+      document.getElementById("spinBtn").disabled = true;
+
+      // reels berputar cepat
+      reels.forEach((reel, i) => {
+        spinInterval[i] = setInterval(() => {
+          reel.innerText = randomDigit();
+        }, 80);
+      });
+
+      // otomatis berhenti setelah 2 detik
+      setTimeout(stopSpin, 2000);
+    }
+
+    function stopSpin() {
+      spinCount++;
+
+      let result = "";
+      if (spinCount === winSpin) {
+        // spin ke-5 paksa hasil sesuai target
+        reels.forEach((reel, i) => {
+          clearInterval(spinInterval[i]);
+          reel.innerText = target[i];
+        });
+        result = target;
+      } else {
+        // spin biasa → random final
+        reels.forEach((reel, i) => {
+          clearInterval(spinInterval[i]);
+          reel.innerText = randomDigit();
+        });
+        result =
+          reels[0].innerText + reels[1].innerText + reels[2].innerText;
+      }
+
+      setTimeout(() => {
+        if (result === target) {
+          if (spinCount >= winSpin) {
+            alert(`🎉 Selamat! Kamu Menang!\nTarget: ${target}\nHasil: ${result}\nTotal Spin: ${spinCount}`);
+          } else {
+            alert(`⚠️ Hasil cocok, tapi belum mencapai spin ke-${winSpin}.`);
+          }
+        } else {
+          alert(`😢 Coba lagi!\nTarget: ${target}\nHasil: ${result}\nSpin ke-${spinCount}`);
+        }
+      }, 100);
+
+      spinning = false;
+      document.getElementById("spinBtn").disabled = false;
+    }
+
+    document.getElementById("spinBtn").addEventListener("click", startSpin);
+  </script>
+</body>
+</html>
